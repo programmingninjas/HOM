@@ -6,24 +6,9 @@ const { errorHandler } = require('./middleware/errorMiddleware');
 const dotenv = require('dotenv').config();
 const colors = require('colors');
 const connectDB = require('./database/db');
+const Status = require('./models/statusModel');
 const {imageUploadMiddleware} = require('./middleware/imageUploaderMiddleware')
-
-const fs = require('fs');
 const path = require('path');
-
-const dataFilePath = path.join(__dirname, 'data.json');
-function readDataFromFile() {
-  try {
-    const data = fs.readFileSync(dataFilePath, 'utf-8');
-    return JSON.parse(data);
-  } catch (error) {
-    return {};
-  }
-}
-
-function writeDataToFile(data) {
-  fs.writeFileSync(dataFilePath, JSON.stringify(data, null, 2), 'utf-8');
-}
 
 const stripe = require('stripe')(process.env.STRIPE_KEY);
 
@@ -60,8 +45,8 @@ app.post('/api/create-checkout-session', async (req, res) => {
       },
     ],
     mode: 'payment',
-    success_url: 'https://hom-frontend.vercel.app/createprofile',
-    cancel_url: 'https://hom-frontend.vercel.app/createprofile',
+    success_url: 'http://localhost:3000/createprofile',
+    cancel_url: 'http://localhost:3000/createprofile',
     client_reference_id: req.body.client_reference_id, 
   });
 
@@ -69,18 +54,23 @@ app.post('/api/create-checkout-session', async (req, res) => {
 });
 
 // Route to get payment status based on client ID
-app.get('/api/payment-status/:clientId', (req, res) => {
-  const clientId = req.params.clientId;
-  const serverData = readDataFromFile();
-  const serverClientId = serverData.clientID;
+app.get('/api/payment-status/:clientId', async (req, res) => {
+  try {
+    const clientId = req.params.clientId;
+    const serverData = await Status.findOne({ clientID: clientId });
 
-  // Check if the client ID exists in the data
-  if (serverClientId.trim() == clientId.trim()) {
-    res.json({ paymentStatus: serverData.paymentStatus });
-  } else {
-    res.status(404).json({ error: 'Client ID not found' });
+    // Check if the client ID exists in the database
+    if (serverData) {
+      res.json({ paymentStatus: serverData.paymentStatus });
+    } else {
+      res.status(404).json({ error: 'Client ID not found' });
+    }
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
+
 app.use('/public', express.static(path.join(__dirname, 'public')));
 
 app.post('/api/upload', imageUploadMiddleware, (req, res) => {
@@ -104,12 +94,20 @@ app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res)
       const session = event.data.object;
       console.log('Payment Successful:', session);
       const clientId = session.client_reference_id;
-      writeDataToFile({"clientID":clientId,paymentStatus:true});
+      await Status.findOneAndUpdate(
+        { clientID: clientId },
+        { paymentStatus: true },
+        { new: true, upsert: true }
+      );
       break;
     case 'checkout.session.payment_failed':
       console.log('Payment failed:', event);
       const failedClientId = event.data.object.client_reference_id;
-      writeDataToFile({"clientID":failedClientId,paymentStatus:false});
+      await Status.findOneAndUpdate(
+        { clientID: failedClientId },
+        { paymentStatus: true },
+        { new: true, upsert: true }
+      );
       break;
     default:
       console.log(`Unhandled event type ${event.type}`);
