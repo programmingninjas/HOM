@@ -46,7 +46,7 @@ function CreateProfile() {
         if (localStorage.getItem('clientId')) {
             const clientId = localStorage.getItem('clientId');
             if (formData.first_name.length===0)return;
-            fetch('http://localhost:5000/api/payment-status/' + clientId)
+            fetch('https://hom-backend.vercel.app/api/payment-status/' + clientId)
                 .then(response => response.json())
                 .then(data => { 
                     if (data.paymentStatus === true){
@@ -72,7 +72,7 @@ function CreateProfile() {
         const headers = {
             'Content-Type': 'application/json',
         };
-        const response = await fetch('http://localhost:5000/api/create-checkout-session', {
+        const response = await fetch('https://hom-backend.vercel.app/api/create-checkout-session', {
             method: 'POST',
             headers: headers,
             body: JSON.stringify({
