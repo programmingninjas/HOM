@@ -2,12 +2,10 @@
   "name": "houseofmemories",
   "version": "1.0.0",
   "description": "A platform to upload memories of your loved ones.",
-  "main": "app.js",
+  "main": "server.js",
   "scripts": {
-    "start": "node backend/app.js",
-    "server": "nodemon backend/app.js",
-    "client": "npm start --prefix frontend",
-    "dev": "concurrently \"npm run server\" \"npm run client\""
+    "start": "node backend/server.js",
+    "server": "nodemon backend/server.js",
   },
   "author": "Ayan Khan",
   "license": "MIT",
