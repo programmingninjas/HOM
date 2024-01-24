@@ -57,19 +57,19 @@ function Profile() {
               className="card-img-top w-100 mb-3 img-fluid"
               alt="Cover"
               style={{ height: '200px',objectFit:'cover' }}
-              src={`http://localhost:5000/public${profile.cover_image}`}
+              src={`https://hom-backend.vercel.app/public${profile.cover_image}`}
             />
             <div className="d-flex flex-row flex-wrap justify-content-around align-items-center">
               <div className="rounded-circle overflow-hidden mb-3" style={{ width: `${isSmallScreen?'150px':'200px'}`, aspectRatio:'1/1' }}>
                 <img
                   className="img-fluid"
-                  src={`http://localhost:5000/public${profile.profile_image}`}
+                  src={`https://hom-backend.vercel.app/public${profile.profile_image}`}
                   alt="Profile"
                   style={{ width: '100%', height: '100%', objectFit: 'cover', }}
                 />
               </div>
               <div>
-                <QrCode id={`http://192.168.29.141:3000/profile/${id}`} isSmallScreen={isSmallScreen} />
+                <QrCode id={`https://hom-backend.vercel.app/profile/${id}`} isSmallScreen={isSmallScreen} />
               </div>
             </div>
           </div>
@@ -101,12 +101,12 @@ function Profile() {
                     {memory.path.endsWith('.mp4') || memory.path.endsWith('.webm') ? (
                       // Render video tag for video files
                       <video width="100%" height="auto" controls>
-                        <source src={`http://localhost:5000/public${memory.path}`} type="video/mp4" />
+                        <source src={`https://hom-backend.vercel.app/public${memory.path}`} type="video/mp4" />
                         Your browser does not support the video tag.
                       </video>
                     ) : (
                       // Render image tag for image files
-                      <img src={`http://localhost:5000/public${memory.path}`} alt={`Uploaded File ${index + 1}`} className="card-img-top" />
+                      <img src={`https://hom-backend.vercel.app/public${memory.path}`} alt={`Uploaded File ${index + 1}`} className="card-img-top" />
                     )}
                     {/* Add any additional information or caption below the media */}
                     <p className="card-text mt-2">{memory.caption}</p>
