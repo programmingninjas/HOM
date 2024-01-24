@@ -45,8 +45,8 @@ app.post('/api/create-checkout-session', async (req, res) => {
       },
     ],
     mode: 'payment',
-    success_url: 'http://localhost:3000/createprofile',
-    cancel_url: 'http://localhost:3000/createprofile',
+    success_url: 'https://hom-frontend.vercel.app/createprofile',
+    cancel_url: 'https://hom-frontend.vercel.app/createprofile',
     client_reference_id: req.body.client_reference_id, 
   });
 
