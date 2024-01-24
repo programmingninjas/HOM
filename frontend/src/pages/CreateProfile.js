@@ -48,7 +48,8 @@ function CreateProfile() {
             if (formData.first_name.length===0)return;
             fetch('https://hom-backend.vercel.app/api/payment-status/' + clientId)
                 .then(response => response.json())
-                .then(data => { 
+                .then(data => {
+                    console.log(data);
                     if (data.paymentStatus === true){
                        dispatch(createProfile(formData))
                        navigate('/profiles')
