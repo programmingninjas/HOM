@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = '/api/profiles/'
+const API_URL = 'https://hom-backend.vercel.app/api/profiles/'
 
 //create new profile
 
