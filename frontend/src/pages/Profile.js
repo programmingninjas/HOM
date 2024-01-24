@@ -69,7 +69,7 @@ function Profile() {
                 />
               </div>
               <div>
-                <QrCode id={`https://hom-backend.vercel.app/profile/${id}`} isSmallScreen={isSmallScreen} />
+                <QrCode id={`https://hom-frontend.vercel.app/profile/${id}`} isSmallScreen={isSmallScreen} />
               </div>
             </div>
           </div>
