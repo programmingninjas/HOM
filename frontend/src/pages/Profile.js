@@ -57,13 +57,13 @@ function Profile() {
               className="card-img-top w-100 mb-3 img-fluid"
               alt="Cover"
               style={{ height: '200px',objectFit:'cover' }}
-              src={`https://hom-backend.vercel.app/public${profile.cover_image}`}
+              src={`https://houseofmemories.blob.core.windows.net/${profile.cover_image}`}
             />
             <div className="d-flex flex-row flex-wrap justify-content-around align-items-center">
               <div className="rounded-circle overflow-hidden mb-3" style={{ width: `${isSmallScreen?'150px':'200px'}`, aspectRatio:'1/1' }}>
                 <img
                   className="img-fluid"
-                  src={`https://hom-backend.vercel.app/public${profile.profile_image}`}
+                  src={`https://houseofmemories.blob.core.windows.net/${profile.profile_image}`}
                   alt="Profile"
                   style={{ width: '100%', height: '100%', objectFit: 'cover', }}
                 />
@@ -101,12 +101,12 @@ function Profile() {
                     {memory.path.endsWith('.mp4') || memory.path.endsWith('.webm') ? (
                       // Render video tag for video files
                       <video width="100%" height="auto" controls>
-                        <source src={`https://hom-backend.vercel.app/public${memory.path}`} type="video/mp4" />
+                        <source src={`https://houseofmemories.blob.core.windows.net/${memory.path}`} type="video/mp4" />
                         Your browser does not support the video tag.
                       </video>
                     ) : (
                       // Render image tag for image files
-                      <img src={`https://hom-backend.vercel.app/public${memory.path}`} alt={`Uploaded File ${index + 1}`} className="card-img-top" />
+                      <img src={`https://houseofmemories.blob.core.windows.net/${memory.path}`} alt={`Uploaded File ${index + 1}`} className="card-img-top" />
                     )}
                     {/* Add any additional information or caption below the media */}
                     <p className="card-text mt-2">{memory.caption}</p>
