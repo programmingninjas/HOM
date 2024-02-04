@@ -1,23 +1,20 @@
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
+const { BlobServiceClient, StorageSharedKeyCredential, newPipeline } = require('@azure/storage-blob');
 
-// Set storage engine for Multer
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const uploadPath = path.join(__dirname, '..', 'public', 'uploads');
-    if (!fs.existsSync(uploadPath)) {
-      fs.mkdirSync(uploadPath, { recursive: true });
-    }
-    cb(null, uploadPath);
-  },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    const fileName = path.basename(file.originalname, ext);
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, `${fileName}-${uniqueSuffix}${ext}`);
-  },
-});
+// Set up Azure Blob Storage credentials and client
+const accountName = process.env.AZURE_STORAGE_ACCOUNT_NAME;
+const accountKey = process.env.ACCOUNT_KEY;
+const containerName = process.env.CONTAINER_NAME;
+
+const sharedKeyCredential = new StorageSharedKeyCredential(accountName, accountKey);
+const pipeline = newPipeline(sharedKeyCredential);
+
+const blobServiceClient = new BlobServiceClient(`https://${accountName}.blob.core.windows.net`, pipeline);
+const containerClient = blobServiceClient.getContainerClient(containerName);
+
+// Set storage engine for Multer using memory storage
+const storage = multer.memoryStorage();
 
 // Initialize Multer with file size limit
 const upload = multer({
@@ -25,19 +22,32 @@ const upload = multer({
   limits: {
     fileSize: 100 * 1024, // 100KB limit
   },
-});
+}).single('image'); // Invoke single('image') outside of the middleware
 
 // Middleware function for handling file uploads
-const imageUploadMiddleware = (req, res, next) => {
-  upload.single('image')(req, res, (err) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
+const imageUploadMiddleware = async (req, res, next) => {
+  try {
+    // Use the invoked multer middleware here
+    upload(req, res, (err) => {
+      if (err) {
+        return res.status(500).json({ error: err.message });
+      }
 
-    // File uploaded successfully
-    const filePath = req.file ? req.file.path.replace(path.join(__dirname, '..', 'public'), '') : null;
-    res.status(200).json({ message: 'File uploaded successfully', filePath });
-  });
+      // File uploaded successfully
+      const blobName = `${Date.now()}-${req.file.originalname}`;
+      const blockBlobClient = containerClient.getBlockBlobClient(blobName);
+
+      // Upload file to Azure Blob Storage
+      blockBlobClient.upload(req.file.buffer, req.file.size);
+
+      // File uploaded successfully
+      const filePath = `${containerName}/${blobName}`;
+      res.status(200).json({ message: 'File uploaded successfully', filePath });
+    });
+  } catch (error) {
+    console.error('Error uploading file to Azure Blob Storage:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
 };
 
-module.exports = {imageUploadMiddleware};
+module.exports = { imageUploadMiddleware };
