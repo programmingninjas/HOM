@@ -328,12 +328,12 @@ function EditProfile() {
                                 {memory.path.endsWith('.mp4') || memory.path.endsWith('.webm') ? (
                                     // Render video tag for video files
                                     <video width="100%" height="auto" controls>
-                                        <source src={`https://hom-backend.vercel.app/public${memory.path}`} type="video/mp4" />
+                                        <source src={`https://houseofmemories.blob.core.windows.net/${memory.path}`} type="video/mp4" />
                                         Your browser does not support the video tag.
                                     </video>
                                 ) : (
                                     // Render image tag for image files
-                                    <img src={`https://hom-backend.vercel.app/public${memory.path}`} alt={`Uploaded File ${index + 1}`} className="img-fluid" />
+                                    <img src={`https://houseofmemories.blob.core.windows.net/${memory.path}`} alt={`Uploaded File ${index + 1}`} className="img-fluid" />
                                 )}
                                 <p>{memory.caption}</p>
                                 <button className='btn btn-warning my-3' onClick={() => handleDeleteMemory(index)}>Delete</button>
