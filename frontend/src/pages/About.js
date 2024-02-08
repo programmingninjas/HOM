@@ -31,7 +31,7 @@ function About() {
       </div>
 
       <div className="d-flex justify-content-evenly my-5">
-      <div style={{ width: '25%' }}><img src="/image.jpeg" style={{ borderRadius: '10%' }} className="img-fluid" alt='brand'/></div>
+      <div style={{ width: '25%' }}><img src="/image.jpeg" style={{ borderRadius: '10%' }} className="img-fluid mb-3" alt='brand'/></div>
       <div style={{ width: '45%' }}><h1>Why we do it?</h1> <p>
           At House of Memories, we believe in the enduring power of personal narratives. Our mission is to preserve the legacies of loved ones, fostering connections across generations. By engraving QR codes onto our innovative medallions, we embrace technology to create a seamless link between the physical and digital realms. Our commitment is to honor individual stories, celebrate cultural heritage, and create a lasting digital legacy that transcends time. At the heart of it all, we are dedicated to ensuring that every life's unique thread contributes to the rich tapestry of our shared human history.
         </p>

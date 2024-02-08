@@ -44,23 +44,24 @@ function Dashboard() {
     }
   }
   return (<div className="container">
-    <div className="d-flex my-5 pt-5 justify-content-evenly">
-      <div style={{ width: '45%' }}>
-        <h1>What is House of Memories?</h1>
-        <p>
-          Introducing the House of Memories Medallion—a meaningful way for you and your family to immortalize the stories and legacies of your ancestors. Our distinctive House of Memories Medallions feature engraved QR codes, creating an enduring connection to their dedicated profile page on our platform. This ensures that the rich tapestry of their memories, achievements, and cherished photographs remains easily accessible to future generations. Join us in preserving the heritage of your loved ones at the House of Memories.</p>
-      </div>
-      <div style={{ width: '45%' }}>
-        <Canvas>
-          <ambientLight />
-          <RotatingBox />
-        </Canvas>
-      </div>
+  <div className="d-flex my-5 pt-5 justify-content-evenly flex-wrap"> {/* Added flex-wrap */}
+    <div style={{ width: '100%', maxWidth: '400px' }}> {/* Updated width to 100% and added maxWidth */}
+      <h1>What is House of Memories?</h1>
+      <p>
+        Introducing the House of Memories Medallion—a meaningful way for you and your family to immortalize the stories and legacies of your ancestors. Our distinctive House of Memories Medallions feature engraved QR codes, creating an enduring connection to their dedicated profile page on our platform. This ensures that the rich tapestry of their memories, achievements, and cherished photographs remains easily accessible to future generations. Join us in preserving the heritage of your loved ones at the House of Memories.</p>
     </div>
-    <div class="d-flex justify-content-center">
-      <button class="btn btn-warning btn-lg" onClick={onClick}>Create Profile</button>
+    <div style={{ width: '100%', maxWidth: '400px',height:'50vh' }}> {/* Updated width to 100% and added maxWidth */}
+      <Canvas style={{ width: '100%' }}> {/* Added inline style to ensure canvas fills its container */}
+        <ambientLight intensity={3} />
+        <RotatingBox />
+      </Canvas>
     </div>
   </div>
+  <div className="d-flex justify-content-center">
+    <button className="btn btn-warning btn-lg mb-3" onClick={onClick}>Create Profile</button>
+  </div>
+</div>
+
   )
 }
 

@@ -28,7 +28,7 @@ function QrCode({ id,isSmallScreen }) {
           </div>
         </div>
       </div>
-      <div className='d-flex justify-content-end'>
+      <div className='d-flex justify-content-center'>
       <button className='btn btn-warning mt-3' onClick={downloadImage}>Download QRCode</button>
       </div>
     </div>

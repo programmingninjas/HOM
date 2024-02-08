@@ -7,6 +7,7 @@ import { getProfile } from '../features/profile/profileSlice';
 import { updateProfile } from '../features/profiles/profileSlice';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import imageCompression from 'browser-image-compression';
 
 function EditProfile() {
     const [selectedFile, setSelectedFile] = useState(null);
@@ -14,6 +15,8 @@ function EditProfile() {
     const [caption, setCaption] = useState('');
     const [profileImage, setProfileImage] = useState(null);
     const [coverImage, setCoverImage] = useState(null);
+    const [profileUploadProgress, setProfileUploadProgress] = useState(0);
+    const [coverUploadProgress, setCoverUploadProgress] = useState(0);
 
     // Getting profile by id
     const { id } = useParams();
@@ -134,21 +137,45 @@ function EditProfile() {
         }
 
         // Check the file size
-        const maxSizeKB = 100; // 100KB limit
-        const fileSizeKB = selectedFileForUpload.size / 1024; // Convert file size to KB
+        let maxSizeKB = 100; // 100KB limit
+        let fileSizeKB = selectedFileForUpload.size / 1024; // Convert file size to KB
+        const imageRegex = /^image/;
+        let compressedFile;
+        if (fileSizeKB > maxSizeKB && imageRegex.test(selectedFileForUpload.type) ) {
+            // Compressing image
+            const options = {
+                maxSizeMB: 0.1,
+                useWebWorker: true,
+            };
+
+            compressedFile = await imageCompression(selectedFileForUpload, options);          
+        }
+        else{
+            compressedFile = selectedFileForUpload
+        }
+
+        // Check the file size again
+        maxSizeKB = 100; // 100KB limit
+        fileSizeKB = compressedFile.size / 1024; // Convert file size to KB
         if (fileSizeKB > maxSizeKB) {
             toast.error('File size exceeds the limit (100KB). Please choose a smaller file.');
             return;
         }
 
         const formData = new FormData();
-        formData.append('image', selectedFileForUpload);
+        formData.append('image', compressedFile);
 
         try {
             const response = await axios.post('https://hom-backend.vercel.app/api/upload', formData, {
                 onUploadProgress: (progressEvent) => {
                     const progress = Math.round((progressEvent.loaded / progressEvent.total) * 100);
-                    setUploadProgress(progress);
+                    if (type === 'profile') {
+                        setProfileUploadProgress(progress);
+                    } else if (type === 'cover') {
+                        setCoverUploadProgress(progress);
+                    } else {
+                        setUploadProgress(progress);
+                    }
                 },
             });
             // Update the corresponding image path in the state
@@ -157,8 +184,7 @@ function EditProfile() {
                     ...prevProfile,
                     [imagePathField]: response.data.filePath,
                 }));
-            }
-            else {
+            } else {
                 setEditedProfile((prevProfile) => ({
                     ...prevProfile,
                     memories: [
@@ -166,13 +192,11 @@ function EditProfile() {
                         { path: response.data.filePath, caption: caption },
                     ],
                 }));
-
             }
         } catch (error) {
             console.error('Error uploading file', error);
         }
     };
-
 
     const handleDeleteMemory = (index) => {
         // Create a copy of the memories array
@@ -210,11 +234,36 @@ function EditProfile() {
                 <h1 className='text-center'>
                     <FaUserEdit /> Edit Profile
                 </h1>
-                {/* Upload Profile Image */}
-                <div className="form-group my-4">
+               {/* Upload Profile Image */}
+               <div className="form-group my-4">
                     <label htmlFor="profileImage">Upload Profile Image</label>
-                    <input type="file" className="form-control-file" id="profileImage" onChange={(e) => handleFileChange(e, 'profile')} />
-                    <button type="button" className="btn btn-warning mb-3" onClick={() => handleUpload('profile')}>
+                    {profileUploadProgress > 0 && (
+                        <div className="progress my-3">
+                            <div
+                                className={`progress-bar ${
+                                    profileUploadProgress === 100 ? 'bg-success' : 'bg-info'
+                                }`}
+                                role="progressbar"
+                                style={{ width: `${profileUploadProgress}%` }}
+                                aria-valuenow={profileUploadProgress}
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                            >
+                                {`${profileUploadProgress}%`}
+                            </div>
+                        </div>
+                    )}
+                    <input
+                        type="file"
+                        className="form-control-file"
+                        id="profileImage"
+                        onChange={(e) => handleFileChange(e, 'profile')}
+                    />
+                    <button
+                        type="button"
+                        className="btn btn-warning mb-3"
+                        onClick={() => handleUpload('profile')}
+                    >
                         Upload Profile Image
                     </button>
                 </div>
@@ -222,11 +271,36 @@ function EditProfile() {
                 {/* Upload Cover Image */}
                 <div className="form-group my-4">
                     <label htmlFor="coverImage">Upload Cover Image</label>
-                    <input type="file" className="form-control-file" id="coverImage" onChange={(e) => handleFileChange(e, 'cover')} />
-                    <button type="button" className="btn btn-warning mb-3" onClick={() => handleUpload('cover')}>
+                    {coverUploadProgress > 0 && (
+                        <div className="progress my-3">
+                            <div
+                                className={`progress-bar ${
+                                    coverUploadProgress === 100 ? 'bg-success' : 'bg-info'
+                                }`}
+                                role="progressbar"
+                                style={{ width: `${coverUploadProgress}%` }}
+                                aria-valuenow={coverUploadProgress}
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                            >
+                                {`${coverUploadProgress}%`}
+                            </div>
+                        </div>
+                    )}
+                    <input
+                        type="file"
+                        className="form-control-file"
+                        id="coverImage"
+                        onChange={(e) => handleFileChange(e, 'cover')}
+                    />
+                    <button
+                        type="button"
+                        className="btn btn-warning mb-3"
+                        onClick={() => handleUpload('cover')}
+                    >
                         Upload Cover Image
                     </button>
-                </div>
+                    </div>
                 <form>
                     <div className='row mt-5'>
                         <div className='form-group col-md-4'>

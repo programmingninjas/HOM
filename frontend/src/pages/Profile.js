@@ -51,7 +51,7 @@ function Profile() {
   return profile ? (
     <div className="container my-5 pt-5">
       <div className="card">
-        <div className="d-flex flex-wrap p-3">
+        <div className="d-flex p-3">
           <div className="flex-grow-1 col-md-8">
             <img
               className="card-img-top w-100 mb-3 img-fluid"
@@ -59,7 +59,7 @@ function Profile() {
               style={{ height: '200px',objectFit:'cover' }}
               src={`https://houseofmemories.blob.core.windows.net/${profile.cover_image}`}
             />
-            <div className="d-flex flex-row flex-wrap justify-content-around align-items-center">
+            <div className="d-flex flex-row justify-content-around align-items-center">
               <div className="rounded-circle overflow-hidden mb-3" style={{ width: `${isSmallScreen?'150px':'200px'}`, aspectRatio:'1/1' }}>
                 <img
                   className="img-fluid"
@@ -68,7 +68,7 @@ function Profile() {
                   style={{ width: '100%', height: '100%', objectFit: 'cover', }}
                 />
               </div>
-              <div>
+              <div className='mt-5'>
                 <QrCode id={`https://hom-frontend.vercel.app/profile/${id}`} isSmallScreen={isSmallScreen} />
               </div>
             </div>
@@ -83,11 +83,11 @@ function Profile() {
             </h1>
             <p>{`Quote: ${profile.quote}`}</p>
           </div>
-          <p>{profile.relationship}</p>
-          <p>{profile.bio}</p>
-          <p>{`Birth Date: ${profile.birth_date}`}</p>
-          <p>{`Death Date: ${profile.death_date}`}</p>
-          <p>{`Location: ${profile.city}, ${profile.state}`}</p>
+          <p><b>Relationship:&nbsp;&nbsp;</b>{profile.relationship}</p>
+          <p><b>Bio:&nbsp;&nbsp;</b>{profile.bio}</p>
+          <p><b>Birth Date:&nbsp;&nbsp;</b>{profile.birth_date}</p>
+          <p><b>Death Date:&nbsp;&nbsp;</b>{profile.death_date}</p>
+          <p><b>Location:&nbsp;&nbsp;</b>{profile.city} ,&nbsp;{profile.state}</p>
         </div>
       </div>
       {profile.memories.length > 0 && (
