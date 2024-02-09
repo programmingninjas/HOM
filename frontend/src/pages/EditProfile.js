@@ -145,6 +145,7 @@ function EditProfile() {
             // Compressing image
             const options = {
                 maxSizeMB: 0.1,
+                maxWidthOrHeight: 1024,
                 useWebWorker: true,
             };
 
